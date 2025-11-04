@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Service 1: Your Python Web App
+  web:
+    build: .  # Build the image from the Dockerfile in this folder
+    ports:
+      - "5000:5000" # Map your computer's port 5000 to the container's port 5000
+    environment:
+      # These variables are passed to app.py
+      - DB_HOST=db
+      - DB_USER=user
+      - DB_PASSWORD=password
+      - DB_NAME=url_shortener
+    depends_on:
+      db:
+        condition: service_healthy # Wait for the DB to be ready
+
+  # Service 2: The MySQL Database
+  db:
+    image: mysql:8.0 # Use the official MySQL image
+    environment:
+      # These variables configure the MySQL container itself
+      - MYSQL_ROOT_PASSWORD=rootpassword
+      - MYSQL_DATABASE=url_shortener
+      - MYSQL_USER=user
+      - MYSQL_PASSWORD=password
+    volumes:
+      - mysql_data:/var/lib/mysql # This saves your data
+    healthcheck:
+      # This test checks if the DB is ready to accept connections
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "user", "-ppassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  # This tells Docker to create a persistent volume for the data
+  mysql_data:
